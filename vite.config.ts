@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
 
 // GitHub Pages serves from /<repo>/; a relative base works there and locally.
@@ -67,8 +70,60 @@ function seo(): Plugin {
   };
 }
 
+// Files in dist/ that the service worker should not precache: crawler and
+// social-preview files, and the worker itself.
+const NOT_PRECACHED = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'og-image.jpg']);
+
+function listFiles(dir: string, prefix = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? listFiles(join(dir, e.name), `${prefix}${e.name}/`)
+      : [`${prefix}${e.name}`],
+  );
+}
+
+// Writes dist/sw.js from src/sw.js, with the list of files to precache and a
+// version that changes whenever any of them does, so browsers pick up a
+// new deploy.
+function serviceWorker(): Plugin {
+  let publicDir = '';
+  return {
+    name: 'yinyangli-sw',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
+    generateBundle(_options, bundle) {
+      const files = new Map<string, string | Uint8Array>();
+      for (const name of publicDir ? listFiles(publicDir) : []) {
+        files.set(name, readFileSync(join(publicDir, name)));
+      }
+      for (const [name, out] of Object.entries(bundle)) {
+        files.set(name, out.type === 'chunk' ? out.code : out.source);
+      }
+      const precache = [...files.keys()]
+        .filter((f) => !NOT_PRECACHED.has(f) && !f.endsWith('.map'))
+        .sort();
+      if (!precache.includes('index.html')) {
+        this.error('index.html is not in the bundle yet, so it cannot be precached');
+      }
+      const source = readFileSync(resolve(import.meta.dirname, 'src/sw.js'), 'utf8');
+      const hash = createHash('sha256').update(source);
+      for (const f of precache) hash.update(f).update(files.get(f)!);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source:
+          `const VERSION = ${JSON.stringify(hash.digest('hex').slice(0, 12))};\n` +
+          `const PRECACHE = ${JSON.stringify(precache)};\n\n${source}`,
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base,
-  plugins: [seo()],
+  plugins: [seo(), serviceWorker()],
   test: { environment: 'node' },
 });

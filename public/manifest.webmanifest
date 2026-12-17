@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "阴阳历 Yin-Yang Li",
+  "short_name": "阴阳历",
+  "description": "Convert dates between the Gregorian and Chinese lunar calendars, spin the zodiac wheel, and find every year of your animal. 农历公历转换 · 生肖查询.",
+  "lang": "zh-Hans",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#9E1519",
+  "background_color": "#9E1519",
+  "categories": ["utilities", "education", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

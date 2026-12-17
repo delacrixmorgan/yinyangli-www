@@ -85,6 +85,12 @@ Each combination of animal and element comes round once every 60 years, so the F
 
 The selected date lives in the URL hash (for example `#2026-09-25`), so a link opens on the same date. The share button uses your device's share sheet where there is one, and otherwise copies the link. You can also type a date into the address bar. Back and forward work, and an invalid hash falls back to today.
 
+### Install and offline
+
+Yin-Yang Li is a Progressive Web App. In Chrome, Edge or Android you can install it from the address bar or the browser menu. On iPhone or iPad, use Share → Add to Home Screen. It then opens in its own window with the red status bar.
+
+Once you have visited the site, it works offline. A service worker keeps the page, script, styles and icons, and saves the Google Fonts as they load. After a new deploy, the update is downloaded in the background and shows on the next visit.
+
 ### Layout and accessibility
 
 - Mobile first. From 960 px wide, the page has two columns, with the red wheel panel fixed on the left as the rest scrolls.
@@ -188,18 +194,21 @@ npm run build     # type-check + production build into dist/
 npm run preview   # serve dist/
 ```
 
+The service worker is only built for production, so test installing and offline mode with `npm run build && npm run preview`. To pick up changes there, reload twice, or tick *Update on reload* in the browser's DevTools.
+
 ## Project layout
 
 ```
 index.html                 page markup, meta tags and the GoatCounter script
-public/                    favicon, Apple touch icon and the social preview image
-vite.config.ts             build settings; adds canonical URL, JSON-LD, robots.txt and sitemap.xml
+public/                    favicon, app icons, web app manifest and the social preview image
+vite.config.ts             build settings; adds canonical URL, JSON-LD, robots.txt, sitemap.xml and sw.js
 src/main.ts                wires the date state to every view
 src/state.ts               the selected date: one source of truth, synced with the URL hash
 src/calendar.ts            Julian/Gregorian dates by JDN, lunar conversions (wraps lunar-javascript)
 src/data/                  animals, elements, solar term and festival names
 src/ui/wheel.ts            the SVG wheel: drawing, drag, flick, scroll, keyboard
 src/ui/                    hero, date card, profile, years table, search, picker, share
+src/sw.js                  service worker for offline use (the build adds its file list)
 src/styles.css             palette, layout and components
 tests/calendar.test.ts     vitest suite
 docs/screenshots/          images used in this README

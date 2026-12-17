@@ -43,3 +43,11 @@ subscribe((date) => {
   renderAll(d, last);
   last = d;
 });
+
+// Offline support and installing as an app. The worker is only built for
+// production; relative to the page, so it works under any base path.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
